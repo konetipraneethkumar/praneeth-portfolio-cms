@@ -56,17 +56,16 @@
         .section-heading { margin-bottom: 1.5rem; font-size: 2rem; }
 
        /* --- Components --- */
-.info-box {
-    background: #1e293b; 
-    padding: 2rem; 
-    /* ADDED: Extra top padding so the absolute button doesn't overlap your "About Me" text */
-    padding-top: 3.5rem; 
-    border-radius: 10px; 
-    text-align: left; 
-    max-width: 800px; 
-    margin: 0 auto;
-    position: relative;
-}
+        .info-box {
+            background: #1e293b; 
+            padding: 2rem; 
+            padding-top: 3.5rem; 
+            border-radius: 10px; 
+            text-align: left; 
+            max-width: 800px; 
+            margin: 0 auto;
+            position: relative;
+        }
 
         .list-container {
             max-width: 800px; 
@@ -83,49 +82,48 @@
             text-align: center;
         }
 
-/* --- Buttons --- */
-.btn { 
-    display: inline-flex;       /* Keeps buttons inline but allows alignment */
-    align-items: center;        /* Centers icon and text */
-    justify-content: center;
-    width: max-content;         /* FIX: Forces button to only be as wide as its text */
-    max-width: 100%;            /* Prevents overflow on tiny mobile screens */
-    padding: 8px 15px; 
-    border: none; 
-    border-radius: 5px; 
-    font-weight: bold; 
-    cursor: pointer; 
-    color: white; 
-    transition: opacity 0.2s, transform 0.1s;
-}
+        /* --- Buttons --- */
+        .btn { 
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: max-content;
+            max-width: 100%;
+            padding: 8px 15px; 
+            border: none; 
+            border-radius: 5px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            color: white; 
+            transition: opacity 0.2s, transform 0.1s;
+        }
 
-.btn:hover { 
-    opacity: 0.9; 
-    transform: translateY(-1px); /* Adds a tiny lift effect on hover */
-}
+        .btn:hover { 
+            opacity: 0.9; 
+            transform: translateY(-1px);
+        }
 
-.btn-edit { background: #3b82f6; }
-.btn-delete { background: #ef4444; }
-.btn-add { background: #10b981; margin-bottom: 20px; font-size: 1rem; color: #0f172a;}
+        .btn-edit { background: #3b82f6; }
+        .btn-delete { background: #ef4444; }
+        .btn-add { background: #10b981; margin-bottom: 20px; font-size: 1rem; color: #0f172a;}
 
-/* Cancel button inside modals should still be full width */
-.btn-cancel { 
-    display: block; 
-    background: transparent; 
-    color: #94a3b8; 
-    text-decoration: underline; 
-    border: none; 
-    margin-top: 10px; 
-    width: 100%; 
-    cursor: pointer;
-}
+        .btn-cancel { 
+            display: block; 
+            background: transparent; 
+            color: #94a3b8; 
+            text-decoration: underline; 
+            border: none; 
+            margin-top: 10px; 
+            width: 100%; 
+            cursor: pointer;
+        }
 
-.top-right-btn { 
-    position: absolute; 
-    top: 15px; 
-    right: 15px; 
-    z-index: 10; /* Ensures it stays above other content */
-}
+        .top-right-btn { 
+            position: absolute; 
+            top: 15px; 
+            right: 15px; 
+            z-index: 10;
+        }
 
         /* --- Cards & Grids --- */
         .project-grid {
@@ -207,9 +205,6 @@
             box-sizing: border-box;
             font-family: inherit;
         }
-        .modal-content input[type="date"] {
-            color-scheme: dark;
-        }
         .modal-content input:focus, .modal-content textarea:focus {
             outline: none;
             border-color: #3b82f6;
@@ -271,10 +266,10 @@
                 {% for skill in skills %}
                 <div class="project-card" style="padding: 15px; text-align: center;">
                     <div class="edit-overlay" style="justify-content: center; width: 100%; right: 0;">
-                        <button onclick="openEditSkillModal('{{ skill.id }}', '{{ skill.name|escapejs }}', '{{ skill.category|escapejs }}')" class="btn btn-edit" style="padding: 5px 10px; font-size: 0.8rem;">✏️ Edit</button>
+                        <button onclick="openEditSkillModal('{{ skill.id }}', '{{ skill.name|escapejs }}', '{{ skill.category|escapejs }}', '{{ skill.percentage }}')" class="btn btn-edit" style="padding: 5px 10px; font-size: 0.8rem;">✏️ Edit</button>
                     </div>
                     <h3 class="text-blue" style="margin-bottom: 5px;">{{ skill.name }}</h3>
-                    <span style="background: #334155; color: #94a3b8; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">{{ skill.category }}</span>
+                    <span style="background: #334155; color: #94a3b8; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">{{ skill.category }} ({{ skill.percentage }}%)</span>
                 </div>
                 {% empty %}
                 <div class="placeholder-box">No skills added yet. Add some to build your stack!</div>
@@ -693,20 +688,16 @@
             }
         }
 
-        // Skills
-       function openEditSkillModal(id, name, category, percentage) {
-            // Your existing lines...
+        // --- SECTION SPECIFIC EDIT HELPERS ---
+
+        function openEditSkillModal(id, name, category, percentage) {
             document.getElementById('edit_skill_id').value = id;
             document.getElementById('edit_skill_name').value = name;
             document.getElementById('edit_skill_category').value = category;
-    
-            // ADD THIS NEW LINE:
             document.getElementById('edit_skill_percentage').value = percentage;
-    
             openModal('editSkillModal');
         }
 
-        // Projects
         function openEditModal(id, title, tech, github, image, desc) {
             document.getElementById('edit_project_id').value = id;
             document.getElementById('edit_title').value = title;
@@ -717,7 +708,6 @@
             openModal('editModal');
         }
 
-        // Experience
         function openEditExpModal(id, role, company, start, end, desc) {
             document.getElementById('edit_exp_id').value = id;
             document.getElementById('edit_exp_role').value = role;
@@ -728,7 +718,6 @@
             openModal('editExpModal');
         }
 
-        // Certificates
         function openEditCertModal(id, title, issuer, date, link, image) {
             document.getElementById('edit_cert_id').value = id;
             document.getElementById('edit_cert_title').value = title;
@@ -739,7 +728,6 @@
             openModal('editCertModal');
         }
 
-        // Blogs
         function openEditBlogModal(id, title, category, content, video_url) {
             document.getElementById('edit_blog_id').value = id;
             document.getElementById('edit_blog_title').value = title;
