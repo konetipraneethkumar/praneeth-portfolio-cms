@@ -3,7 +3,7 @@
 A high-performance, data-driven personal portfolio and custom Content Management System (CMS). This project allows for real-time portfolio updates through a secure, custom-built dashboard without requiring any code changes.
 
 ## 🚀 Live Demo
-**Check out the live site:** [https://praneeth-portfolio.onrender.com](https://praneeth-portfolio-cms.onrender.com/) *(Replace with your actual URL)*
+**Check out the live site:** [https://praneeth-portfolio.onrender.com](https://praneeth-portfolio-cms.onrender.com/) 
 
 ---
 
