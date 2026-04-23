@@ -1,0 +1,22 @@
+# 1. SECURITY: Never upload your passwords!
+.env
+
+# 2. Python Cache (These are auto-generated junk files)
+__pycache__/
+*.py[cod]
+*$py.class
+
+# 3. Local Database (We use Supabase now, but ignore the local one just in case)
+db.sqlite3
+*.sqlite3
+
+# 4. Virtual Environments (GitHub doesn't need your installed packages)
+.venv/
+venv/
+env/
+ENV/
+
+# 5. OS and Editor Files (Hides your personal VS Code settings)
+.vscode/
+.idea/
+.DS_Store

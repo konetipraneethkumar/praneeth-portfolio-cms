@@ -1,0 +1,753 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Visual CMS</title>
+    <link rel="stylesheet" href="{% static 'portfolio/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* --- Base & Admin Styles --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            margin: 0;
+            padding: 0;
+        }
+
+        .admin-nav { 
+            border-bottom: 2px solid #ef4444; 
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: #1e293b;
+            flex-wrap: wrap;
+        }
+        
+        .admin-nav .logo { color: #ef4444; font-weight: bold; font-size: 1.2rem; }
+        .admin-nav .nav-links { list-style: none; display: flex; gap: 15px; margin: 0; padding: 0; flex-wrap: wrap; }
+        .admin-nav .nav-links a { color: #f8fafc; text-decoration: none; font-weight: bold; font-size: 0.9rem; }
+        .admin-nav .nav-links a.logout-link { color: #ef4444; }
+
+        .section {
+            position: relative;
+            padding: 3rem 2rem;
+            text-align: center;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .section-divider {
+            border-bottom: 2px solid #334155;
+            padding-bottom: 3rem;
+            margin-bottom: 2rem;
+        }
+
+        /* --- Typography & Colors --- */
+        .text-blue { color: #38bdf8; }
+        .text-green { color: #10b981; }
+        .text-slate { color: #94a3b8; }
+        .text-white { color: #f8fafc; }
+        
+        .profile-title { font-size: 3rem; margin-top: 0; }
+        .section-heading { margin-bottom: 1.5rem; font-size: 2rem; }
+
+       /* --- Components --- */
+.info-box {
+    background: #1e293b; 
+    padding: 2rem; 
+    /* ADDED: Extra top padding so the absolute button doesn't overlap your "About Me" text */
+    padding-top: 3.5rem; 
+    border-radius: 10px; 
+    text-align: left; 
+    max-width: 800px; 
+    margin: 0 auto;
+    position: relative;
+}
+
+        .list-container {
+            max-width: 800px; 
+            margin: 0 auto; 
+            width: 100%;
+        }
+
+        .placeholder-box {
+            padding: 2rem;
+            background: #1e293b;
+            border-radius: 10px;
+            color: #94a3b8;
+            grid-column: 1 / -1;
+            text-align: center;
+        }
+
+/* --- Buttons --- */
+.btn { 
+    display: inline-flex;       /* Keeps buttons inline but allows alignment */
+    align-items: center;        /* Centers icon and text */
+    justify-content: center;
+    width: max-content;         /* FIX: Forces button to only be as wide as its text */
+    max-width: 100%;            /* Prevents overflow on tiny mobile screens */
+    padding: 8px 15px; 
+    border: none; 
+    border-radius: 5px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    color: white; 
+    transition: opacity 0.2s, transform 0.1s;
+}
+
+.btn:hover { 
+    opacity: 0.9; 
+    transform: translateY(-1px); /* Adds a tiny lift effect on hover */
+}
+
+.btn-edit { background: #3b82f6; }
+.btn-delete { background: #ef4444; }
+.btn-add { background: #10b981; margin-bottom: 20px; font-size: 1rem; color: #0f172a;}
+
+/* Cancel button inside modals should still be full width */
+.btn-cancel { 
+    display: block; 
+    background: transparent; 
+    color: #94a3b8; 
+    text-decoration: underline; 
+    border: none; 
+    margin-top: 10px; 
+    width: 100%; 
+    cursor: pointer;
+}
+
+.top-right-btn { 
+    position: absolute; 
+    top: 15px; 
+    right: 15px; 
+    z-index: 10; /* Ensures it stays above other content */
+}
+
+        /* --- Cards & Grids --- */
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .project-card {
+            background: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+            text-align: left;
+            margin-bottom: 15px;
+            padding: 20px;
+            border: 1px solid #334155;
+        }
+
+        .project-image {
+            height: 200px;
+            background-size: cover;
+            background-position: center;
+            margin: -20px -20px 20px -20px;
+            border-bottom: 1px solid #334155;
+            background-color: #0f172a;
+        }
+
+        .project-card h3 { margin: 0 0 10px 0; }
+        .project-card h4 { margin: 5px 0; font-weight: normal; }
+        
+        .edit-overlay {
+            position: absolute; 
+            top: 10px; 
+            right: 10px;
+            display: flex; 
+            gap: 10px; 
+            opacity: 0; 
+            transition: opacity 0.3s;
+            z-index: 10;
+        }
+        .project-card:hover .edit-overlay { opacity: 1; }
+
+        /* --- Modals --- */
+        .modal {
+            display: none; 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8); 
+            z-index: 9999; 
+            justify-content: center; 
+            align-items: center;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+        .modal-content {
+            background: #1e293b; 
+            padding: 30px; 
+            border-radius: 10px; 
+            width: 90%; 
+            max-width: 500px;
+            border: 1px solid #334155;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin: auto;
+        }
+        .modal-content h2 { margin-top: 0; }
+        .modal-content label { display: block; color: #94a3b8; font-size: 0.85rem; margin-bottom: 5px; margin-top: 10px; }
+        .modal-content input, .modal-content textarea {
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 15px; 
+            border-radius: 5px; 
+            border: 1px solid #334155;
+            background: #0f172a; 
+            color: white; 
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        .modal-content input[type="date"] {
+            color-scheme: dark;
+        }
+        .modal-content input:focus, .modal-content textarea:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .modal-actions {
+            display: flex; 
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 10px;
+            gap: 10px;
+        }
+        .modal-actions button { flex: 1; }
+        .date-row { display: flex; gap: 15px; }
+        .date-row div { flex: 1; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav id="navbar" class="admin-nav">
+            <div class="logo">⚙️ ADMIN MODE</div>
+            <ul class="nav-links">
+                <li><a href="#profile">Profile</a></li>
+                <li><a href="#skills">Skills</a></li>
+                <li><a href="#experience">Experience</a></li>
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#certificates">Certificates</a></li>
+                <li><a href="#blogs">Blogs</a></li>
+                <li><a href="{% url 'admin_logout' %}" class="logout-link">Logout</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+       <section id="profile" class="section section-divider">
+        <h1 class="profile-title text-blue" style="text-align: center;">{{ profile.full_name }}</h1>
+        
+        {% if profile.hero_image_url %}
+        <div style="text-align: center; margin-bottom: 20px;">
+            <img src="{{ profile.hero_image_url }}" alt="Hero Image" style="width: 150px; height: 150px; border-radius: 50%; object-fit: cover; border: 3px solid #38bdf8;">
+        </div>
+        {% endif %}
+        
+        <div class="info-box" style="position: relative;">
+            <button onclick="openModal('editProfileModal')" class="btn btn-edit top-right-btn">⚙️ Edit Profile Info</button>
+            
+            <h3 class="text-green" style="margin-top: 0;">About Me</h3>
+            <p>{{ profile.bio }}</p>
+            
+            <a href="{{ profile.resume_url }}" target="_blank" class="text-blue" style="display: inline-block; margin-top: 10px; text-decoration: none;">📄 View Resume</a>
+        </div>
+    </section>
+
+        <section id="skills" class="section section-divider">
+            <h2 class="section-heading">Manage Skills</h2>
+            <button onclick="openModal('addSkillModal')" class="btn btn-add">➕ Add Skill</button>
+
+            <div class="project-grid" style="grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));">
+                {% for skill in skills %}
+                <div class="project-card" style="padding: 15px; text-align: center;">
+                    <div class="edit-overlay" style="justify-content: center; width: 100%; right: 0;">
+                        <button onclick="openEditSkillModal('{{ skill.id }}', '{{ skill.name|escapejs }}', '{{ skill.category|escapejs }}')" class="btn btn-edit" style="padding: 5px 10px; font-size: 0.8rem;">✏️ Edit</button>
+                    </div>
+                    <h3 class="text-blue" style="margin-bottom: 5px;">{{ skill.name }}</h3>
+                    <span style="background: #334155; color: #94a3b8; padding: 2px 8px; border-radius: 12px; font-size: 0.75rem;">{{ skill.category }}</span>
+                </div>
+                {% empty %}
+                <div class="placeholder-box">No skills added yet. Add some to build your stack!</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="experience" class="section section-divider">
+            <h2 class="section-heading">My Experience</h2>
+            <button onclick="openModal('addExpModal')" class="btn btn-add">➕ Add Experience</button>
+
+            <div class="list-container">
+                {% for job in experiences %}
+                <div class="project-card">
+                    <div class="edit-overlay">
+                        <button onclick="openEditExpModal('{{ job.id }}', '{{ job.role|escapejs }}', '{{ job.company|escapejs }}', '{{ job.start_date|escapejs }}', '{{ job.end_date|escapejs }}', '{{ job.description|escapejs }}')" class="btn btn-edit">✏️ Edit</button>
+                    </div>
+                    <h3 class="text-blue">{{ job.role }}</h3>
+                    <h4 class="text-white">{{ job.company }} | 
+                        <span class="text-green">{{ job.start_date }} to {% if job.end_date %}{{ job.end_date }}{% else %}Present{% endif %}</span>
+                    </h4>
+                    <p class="text-slate">{{ job.description }}</p>
+                </div>
+                {% empty %}
+                <div class="placeholder-box">No experience added yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="projects" class="section section-divider">
+            <h2 class="section-heading">Manage Projects</h2>
+            <button onclick="openModal('addModal')" class="btn btn-add">➕ Add New Project</button>
+
+            <div class="project-grid">
+                {% for project in projects %}
+                <div class="project-card" style="padding: 0;">
+                    <div class="edit-overlay">
+                        <button onclick="openEditModal('{{ project.id }}', '{{ project.title|escapejs }}', '{{ project.tech_stack|escapejs }}', '{{ project.github_link|escapejs }}', '{{ project.image_url|escapejs }}', '{{ project.description|escapejs }}')" class="btn btn-edit">✏️ Edit</button>
+                    </div>
+
+                    <div class="project-image" style="background-image: url('{{ project.image_url }}');"></div>
+                    <div class="project-info" style="padding: 20px;">
+                        <h3 class="text-blue">{{ project.title }}</h3>
+                        <p class="text-slate">{{ project.description }}</p>
+                        <p class="tech-stack"><strong class="text-white">Tech:</strong> <span class="text-slate">{{ project.tech_stack }}</span></p>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="placeholder-box">No projects yet. Click "Add New Project" above!</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="certificates" class="section section-divider">
+            <h2 class="section-heading">Certificates</h2>
+            <button onclick="openModal('addCertModal')" class="btn btn-add">➕ Add Certificate</button>
+
+            <div class="project-grid">
+                {% for cert in certificates %}
+                <div class="project-card" style="padding: 0;">
+                    <div class="edit-overlay">
+                        <button onclick="openEditCertModal('{{ cert.id }}', '{{ cert.title|escapejs }}', '{{ cert.issuer|escapejs }}', '{{ cert.issue_date|escapejs }}', '{{ cert.credential_link|escapejs }}', '{{ cert.image_url|escapejs }}')" class="btn btn-edit">✏️ Edit</button>
+                    </div>
+                    
+                    <div class="project-image" style="background-image: url('{{ cert.image_url }}'); height: 180px;"></div>
+                    
+                    <div class="project-info" style="padding: 20px;">
+                        <h3 style="color: #38bdf8; margin-top: 0;">{{ cert.title }}</h3>
+                        <p style="color: #f8fafc; font-weight: bold; margin: 5px 0;">{{ cert.issuer }}</p>
+                        <p style="color: #94a3b8; font-size: 0.9rem; margin: 5px 0;">Issued: {{ cert.issue_date }}</p>
+                        {% if cert.credential_link %}
+                        <a href="{{ cert.credential_link }}" target="_blank" style="color: #10b981; display: inline-block; margin-top: 10px; font-size: 0.9rem;">View Credential 🔗</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="placeholder-box">No certificates added yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section id="blogs" class="section">
+            <h2 class="section-heading">Blogs & Cinematic AI Videos</h2>
+            <button onclick="openModal('addBlogModal')" class="btn btn-add">➕ Upload New Video/Blog</button>
+
+            <div class="project-grid" style="max-width: 1200px;">
+                {% for blog in blogs %}
+                <div class="project-card" style="padding: 20px; position: relative;">
+                    <div class="edit-overlay">
+                        <button onclick="openEditBlogModal('{{ blog.id }}', '{{ blog.title|escapejs }}', '{{ blog.category|escapejs }}', '{{ blog.content|escapejs }}', '{{ blog.video_url|escapejs }}')" class="btn btn-edit">✏️ Edit</button>
+                    </div>
+                    
+                    {% if blog.video_url %}
+                    <video width="100%" controls style="border-radius: 8px; border: 1px solid #334155; background: #0f172a; margin-bottom: 15px;">
+                        <source src="{{ blog.video_url }}" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+                    {% endif %}
+                    
+                    <h3 style="color: #38bdf8; margin: 0;">{{ blog.title }}</h3>
+                    <span style="background: #334155; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; display: inline-block; margin: 10px 0;">{{ blog.category }}</span>
+                    <p style="color: #94a3b8;">{{ blog.content }}</p>
+                </div>
+                {% empty %}
+                <div class="placeholder-box">No blogs or videos uploaded yet.</div>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <div id="editProfileModal" class="modal" onclick="closeOnOutsideClick(event, 'editProfileModal')">
+        <div class="modal-content">
+            <h2 class="text-blue">Edit Profile Data</h2>
+            <form action="{% url 'manage_profile' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="profile_id" value="{{ profile.id }}">
+                <input type="hidden" name="existing_hero_image" value="{{ profile.hero_image_url|default:'' }}">
+                
+                <label>Full Name</label>
+                <input type="text" name="full_name" value="{{ profile.full_name }}" required>
+                
+                <label>Hero Image (Profile Photo)</label>
+                <input type="file" name="hero_image_file" accept="image/*">
+                
+                <label>About Me (Bio)</label>
+                <textarea name="bio" rows="4" required>{{ profile.bio }}</textarea>
+                
+                <label>Resume PDF Link</label>
+                <input type="url" name="resume_url" value="{{ profile.resume_url }}">
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-edit">💾 Save Profile</button>
+                </div>
+                <button type="button" onclick="closeModal('editProfileModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addSkillModal" class="modal" onclick="closeOnOutsideClick(event, 'addSkillModal')">
+        <div class="modal-content">
+            <h2 class="text-green">Add New Skill</h2>
+            <form action="{% url 'manage_skill' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <label>Skill Name</label>
+                <input type="text" name="name" placeholder="e.g. Python" required>
+                <label>Category</label>
+                <input type="text" name="category" placeholder="e.g. Backend, Frontend, Tool" required>
+                <label>Proficiency (%)</label>
+                <input type="number" name="percentage" placeholder="e.g. 85" min="0" max="100" required>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-add" style="margin:0;">Add Skill</button>
+                </div>
+                <button type="button" onclick="closeModal('addSkillModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editSkillModal" class="modal" onclick="closeOnOutsideClick(event, 'editSkillModal')">
+        <div class="modal-content">
+            <h2 class="text-blue">Edit Skill</h2>
+            <form action="{% url 'manage_skill' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="skill_id" id="edit_skill_id">
+                <label>Skill Name</label>
+                <input type="text" name="name" id="edit_skill_name" required>
+                <label>Category</label>
+                <input type="text" name="category" id="edit_skill_category" required>
+                <label>Proficiency (%)</label>
+                <input type="number" name="percentage" id="edit_skill_percentage" min="0" max="100" required>
+                <div class="modal-actions">
+                    <button type="submit" name="action" value="update" class="btn btn-edit">💾 Save</button>
+                    <button type="submit" name="action" value="delete" class="btn btn-delete">🗑️ Delete</button>
+                </div>
+                <button type="button" onclick="closeModal('editSkillModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addExpModal" class="modal" onclick="closeOnOutsideClick(event, 'addExpModal')">
+        <div class="modal-content">
+            <h2 class="text-green">Add Experience</h2>
+            <form action="{% url 'manage_experience' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <label>Role</label>
+                <input type="text" name="role" placeholder="e.g. Full Stack Intern" required>
+                <label>Company</label>
+                <input type="text" name="company" placeholder="Company Name" required>
+                
+                <div class="date-row">
+                    <div>
+                        <label>Start Date</label>
+                        <input type="date" name="start_date" required>
+                    </div>
+                    <div>
+                        <label>End Date (Leave blank if Present)</label>
+                        <input type="date" name="end_date">
+                    </div>
+                </div>
+
+                <label>Description</label>
+                <textarea name="description" rows="3" placeholder="What did you do?" required></textarea>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-add" style="margin:0;">Add Job</button>
+                </div>
+                <button type="button" onclick="closeModal('addExpModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editExpModal" class="modal" onclick="closeOnOutsideClick(event, 'editExpModal')">
+        <div class="modal-content">
+            <h2 class="text-blue">Edit Experience</h2>
+            <form action="{% url 'manage_experience' %}" method="POST">
+                {% csrf_token %}
+                <input type="hidden" name="exp_id" id="edit_exp_id">
+                <label>Role</label>
+                <input type="text" name="role" id="edit_exp_role" required>
+                <label>Company</label>
+                <input type="text" name="company" id="edit_exp_company" required>
+                
+                <div class="date-row">
+                    <div>
+                        <label>Start Date</label>
+                        <input type="date" name="start_date" id="edit_exp_start" required>
+                    </div>
+                    <div>
+                        <label>End Date</label>
+                        <input type="date" name="end_date" id="edit_exp_end">
+                    </div>
+                </div>
+
+                <label>Description</label>
+                <textarea name="description" id="edit_exp_desc" rows="3" required></textarea>
+                
+                <div class="modal-actions">
+                    <button type="submit" name="action" value="update" class="btn btn-edit">💾 Save</button>
+                    <button type="submit" name="action" value="delete" class="btn btn-delete" onclick="return confirm('Delete this experience?');">🗑️ Delete</button>
+                </div>
+                <button type="button" onclick="closeModal('editExpModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addModal" class="modal" onclick="closeOnOutsideClick(event, 'addModal')">
+        <div class="modal-content">
+            <h2 class="text-green">Add New Project</h2>
+           <form action="{% url 'manage_project' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <label>Project Title</label>
+                <input type="text" name="title" required>
+                <label>Tech Stack</label>
+                <input type="text" name="tech_stack" required>
+                <label>GitHub URL</label>
+                <input type="text" name="github_link">
+                <label>Upload Project Image</label>
+                <input type="file" name="image_file" accept="image/*">
+                <label>Description</label>
+                <textarea name="description" rows="4" required></textarea>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-add" style="margin:0;">Publish Project</button>
+                </div>
+                <button type="button" onclick="closeModal('addModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editModal" class="modal" onclick="closeOnOutsideClick(event, 'editModal')">
+        <div class="modal-content">
+            <h2 class="text-blue">Edit Project</h2>
+            <form action="{% url 'manage_project' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="project_id" id="edit_project_id">
+                <input type="hidden" name="existing_image_url" id="edit_project_existing_image">
+                
+                <label>Project Title</label>
+                <input type="text" name="title" id="edit_title" required>
+                <label>Tech Stack</label>
+                <input type="text" name="tech_stack" id="edit_tech" required>
+                <label>GitHub URL</label>
+                <input type="url" name="github_link" id="edit_github">
+                
+                <label>Replace Image (Leave empty to keep current)</label>
+                <input type="file" name="image_file" accept="image/*">
+                
+                <label>Description</label>
+                <textarea name="description" id="edit_desc" rows="4" required></textarea>
+                
+                <div class="modal-actions">
+                    <button type="submit" name="action" value="update" class="btn btn-edit">💾 Save</button>
+                    <button type="submit" name="action" value="delete" class="btn btn-delete" onclick="return confirm('Delete this project?');">🗑️ Delete</button>
+                </div>
+                <button type="button" onclick="closeModal('editModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addCertModal" class="modal" onclick="closeOnOutsideClick(event, 'addCertModal')">
+        <div class="modal-content">
+            <h2 class="text-green">Add Certificate</h2>
+            <form action="{% url 'manage_certificate' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <label>Title</label>
+                <input type="text" name="title" required>
+                <label>Issuer</label>
+                <input type="text" name="issuer" required>
+                <label>Issue Date</label>
+                <input type="text" name="issue_date" required>
+                <label>Credential URL</label>
+                <input type="url" name="credential_link">
+                <label>Upload Certificate Image</label>
+                <input type="file" name="image_file" accept="image/*">
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-add" style="margin:0;">Add Certificate</button>
+                </div>
+                <button type="button" onclick="closeModal('addCertModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editCertModal" class="modal" onclick="closeOnOutsideClick(event, 'editCertModal')">
+        <div class="modal-content">
+            <h2 class="text-blue">Edit Certificate</h2>
+            <form action="{% url 'manage_certificate' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="cert_id" id="edit_cert_id">
+                <input type="hidden" name="existing_image_url" id="edit_cert_existing_image">
+                
+                <label>Title</label>
+                <input type="text" name="title" id="edit_cert_title" required>
+                <label>Issuer</label>
+                <input type="text" name="issuer" id="edit_cert_issuer" required>
+                <label>Issue Date</label>
+                <input type="text" name="issue_date" id="edit_cert_date" required>
+                <label>Credential URL</label>
+                <input type="url" name="credential_link" id="edit_cert_link">
+                <label>Replace Image (Leave empty to keep current)</label>
+                <input type="file" name="image_file" accept="image/*">
+                
+                <div class="modal-actions">
+                    <button type="submit" name="action" value="update" class="btn btn-edit">💾 Save</button>
+                    <button type="submit" name="action" value="delete" class="btn btn-delete">🗑️ Delete</button>
+                </div>
+                <button type="button" onclick="closeModal('editCertModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="addBlogModal" class="modal" onclick="closeOnOutsideClick(event, 'addBlogModal')">
+        <div class="modal-content">
+            <h2 class="text-green">Upload Video/Blog</h2>
+            <form action="{% url 'manage_blog' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="add">
+                <label>Title</label>
+                <input type="text" name="title" required>
+                <label>Category</label>
+                <input type="text" name="category" required>
+                <label>Upload Video (.mp4)</label>
+                <input type="file" name="video_file" accept="video/*">
+                <label>Content</label>
+                <textarea name="content" rows="4" required></textarea>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-add" style="margin:0;">Publish</button>
+                </div>
+                <button type="button" onclick="closeModal('addBlogModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="editBlogModal" class="modal" onclick="closeOnOutsideClick(event, 'editBlogModal')">
+        <div class="modal-content">
+            <h2 class="text-blue">Edit Blog/Video</h2>
+            <form action="{% url 'manage_blog' %}" method="POST" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="blog_id" id="edit_blog_id">
+                <input type="hidden" name="existing_video_url" id="edit_blog_existing_video">
+                
+                <label>Title</label>
+                <input type="text" name="title" id="edit_blog_title" required>
+                <label>Category</label>
+                <input type="text" name="category" id="edit_blog_category" required>
+                <label>Replace Video (Leave empty to keep current)</label>
+                <input type="file" name="video_file" accept="video/*">
+                <label>Content</label>
+                <textarea name="content" id="edit_blog_content" rows="4" required></textarea>
+                
+                <div class="modal-actions">
+                    <button type="submit" name="action" value="update" class="btn btn-edit">💾 Save</button>
+                    <button type="submit" name="action" value="delete" class="btn btn-delete">🗑️ Delete</button>
+                </div>
+                <button type="button" onclick="closeModal('editBlogModal')" class="btn-cancel">Cancel</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function closeOnOutsideClick(event, modalId) {
+            if (event.target.id === modalId) {
+                closeModal(modalId);
+            }
+        }
+
+        // Skills
+       function openEditSkillModal(id, name, category, percentage) {
+            // Your existing lines...
+            document.getElementById('edit_skill_id').value = id;
+            document.getElementById('edit_skill_name').value = name;
+            document.getElementById('edit_skill_category').value = category;
+    
+            // ADD THIS NEW LINE:
+            document.getElementById('edit_skill_percentage').value = percentage;
+    
+            openModal('editSkillModal');
+        }
+
+        // Projects
+        function openEditModal(id, title, tech, github, image, desc) {
+            document.getElementById('edit_project_id').value = id;
+            document.getElementById('edit_title').value = title;
+            document.getElementById('edit_tech').value = tech;
+            document.getElementById('edit_github').value = github;
+            document.getElementById('edit_project_existing_image').value = image;
+            document.getElementById('edit_desc').value = desc;
+            openModal('editModal');
+        }
+
+        // Experience
+        function openEditExpModal(id, role, company, start, end, desc) {
+            document.getElementById('edit_exp_id').value = id;
+            document.getElementById('edit_exp_role').value = role;
+            document.getElementById('edit_exp_company').value = company;
+            document.getElementById('edit_exp_start').value = start !== "None" ? start : "";
+            document.getElementById('edit_exp_end').value = end !== "None" ? end : "";
+            document.getElementById('edit_exp_desc').value = desc;
+            openModal('editExpModal');
+        }
+
+        // Certificates
+        function openEditCertModal(id, title, issuer, date, link, image) {
+            document.getElementById('edit_cert_id').value = id;
+            document.getElementById('edit_cert_title').value = title;
+            document.getElementById('edit_cert_issuer').value = issuer;
+            document.getElementById('edit_cert_date').value = date;
+            document.getElementById('edit_cert_link').value = link;
+            document.getElementById('edit_cert_existing_image').value = image;
+            openModal('editCertModal');
+        }
+
+        // Blogs
+        function openEditBlogModal(id, title, category, content, video_url) {
+            document.getElementById('edit_blog_id').value = id;
+            document.getElementById('edit_blog_title').value = title;
+            document.getElementById('edit_blog_category').value = category;
+            document.getElementById('edit_blog_content').value = content;
+            document.getElementById('edit_blog_existing_video').value = video_url;
+            openModal('editBlogModal');
+        }
+    </script>
+</body>
+</html>

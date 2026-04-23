@@ -1,0 +1,224 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ profile.full_name|default:"Koneti Praneeth Kumar" }} | Portfolio</title>
+    <link rel="stylesheet" href="{% static 'portfolio/css/style.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+
+    <nav id="navbar">
+        <div class="logo">KPK<span>.</span></div>
+        <div class="menu-icon" id="menu-icon">
+            <i class="fas fa-bars"></i>
+        </div>
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#home">Home</a></li>
+            {% if profile.bio %}<li><a href="#about">About</a></li>{% endif %}
+            {% if experiences %}<li><a href="#experience">Experience</a></li>{% endif %}
+            {% if skills %}<li><a href="#skills">Skills</a></li>{% endif %}
+            {% if projects %}<li><a href="#projects">Projects</a></li>{% endif %}
+            {% if certificates %}<li><a href="#certificates">Certificates</a></li>{% endif %}
+            {% if blogs %}<li><a href="#blogs">Blogs</a></li>{% endif %}
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="hero-section">
+        <div class="hero-text">
+            <p class="intro-accent">Hi, my name is</p>
+            <h1 class="hero-name">{{ profile.full_name|default:"Koneti Praneeth Kumar" }}</h1>
+            <h2 class="hero-tagline">Engineering Intelligent Systems</h2>
+            <p class="hero-bio">{{ profile.bio|default:"Aspiring AI & Full Stack Developer." }}</p>
+            <div class="hero-btns">
+                <a href="#projects" class="btn btn-filled">View My Work</a>
+                {% if profile.resume_url %}
+                <a href="{{ profile.resume_url }}" target="_blank" class="btn btn-outline">Resume</a>
+                {% endif %}
+            </div>
+        </div>
+        {% if profile.hero_image_url %}
+        <div class="hero-image">
+            <img src="{{ profile.hero_image_url }}" alt="Profile Photo" class="dynamic-img">
+        </div>
+        {% endif %}
+    </section>
+
+    {% if profile.bio %}
+    <section id="about" class="section">
+        <h2 class="section-title">About Me</h2>
+        <div class="content-box">
+            <p>{{ profile.bio }}</p>
+        </div>
+    </section>
+    {% endif %}
+
+    {% if experiences %}
+    <section id="experience" class="section">
+        <h2 class="section-title">Experience</h2>
+        <div class="timeline">
+            {% for job in experiences %}
+            <div class="timeline-item">
+                <div class="timeline-icon">
+                    {% if forloop.first %}
+                        <i class="fas fa-briefcase"></i>
+                    {% else %}
+                        <i class="fas fa-user-tie"></i>
+                    {% endif %}
+                </div>
+                
+                <div class="exp-card">
+                    <h3 class="role">{{ job.role }}</h3>
+                    <h4 class="company-name">{{ job.company }}</h4>
+                    <div class="date">
+                        <i class="far fa-calendar-alt"></i> {{ job.duration }}
+                    </div>
+                    <div class="divider"></div>
+                    <p class="exp-desc">{{ job.description }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+{% if skills %}
+    <section id="skills" class="section">
+        <h2 class="section-title">My Skills</h2>
+        <div class="skills-grid">
+            {% for skill in skills %}
+            <div class="skill-bar-container">
+                
+                <div class="skill-info">
+                    <span>{{ skill.name }}</span>
+                    <span>{{ skill.percentage }}%</span>
+                </div>
+                
+                <div class="bar-bg">
+                    <div class="bar-fill" style="width: {{ skill.percentage }}%;"></div>
+                </div>
+                
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if projects %}
+    <section id="projects" class="section">
+        <h2 class="section-title">Projects</h2>
+        <div class="card-grid">
+            {% for project in projects %}
+            <div class="project-card">
+                <div class="card-image-wrapper">
+                    {% if project.image_url %}
+                        <img src="{{ project.image_url }}" alt="{{ project.title }}" class="project-thumb">
+                    {% else %}
+                        <div class="img-placeholder"></div>
+                    {% endif %}
+                </div>
+                <div class="card-content">
+                    <h3>{{ project.title }}</h3>
+                    <p>{{ project.description }}</p>
+                    <div class="tech-tags">
+                        <span class="tag">{{ project.tech_stack }}</span>
+                    </div>
+                    {% if project.github_link %}
+                    <a href="{{ project.github_link }}" target="_blank" class="github-link"><i class="fab fa-github"></i> Source</a>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+   {% if certificates %}
+<section id="certificates" class="cert-section">
+
+    <h2 class="section-title">Certificates</h2>
+
+    <div class="card-grid">
+        {% for cert in certificates %}
+        
+        <div class="cert-card">
+
+            <!-- Certificate Image -->
+            {% if cert.image_url %}
+            <div class="cert-image">
+                <img src="{{ cert.image_url }}" alt="{{ cert.title }}">
+            </div>
+            {% endif %}
+
+            <!-- Certificate Content -->
+            <div class="cert-content">
+
+                <div class="cert-header">
+                    <i class="fas fa-certificate cert-icon"></i>
+                    <h3 class="cert-title">{{ cert.title }}</h3>
+                </div>
+
+                <p class="cert-issuer">{{ cert.issuer }}</p>
+
+                <p class="cert-date">
+                    Issued: {{ cert.issue_date }}
+                </p>
+
+                {% if cert.credential_link %}
+                <a 
+                    href="{{ cert.credential_link }}" 
+                    target="_blank" 
+                    class="cert-link"
+                >
+                    View Credential 🔗
+                </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+    </div>
+
+</section>
+{% endif %}
+
+    {% if blogs %}
+    <section id="blogs" class="section">
+        <h2 class="section-title">Recent Blogs</h2>
+        <div class="blog-list">
+            {% for blog in blogs %}
+            <div class="blog-item">
+                <span class="blog-date">{{ blog.date }}</span>
+                <h3 class="blog-heading">{{ blog.title }}</h3>
+                <a href="{{ blog.url }}" class="blog-link">Read More</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section id="contact" class="section">
+        <h2 class="section-title">Get In Touch</h2>
+        <form action="{% url 'submit_contact' %}" method="POST" class="contact-form">
+            {% csrf_token %}
+            <div class="form-row">
+                <input type="text" name="name" placeholder="Name" required>
+                <input type="email" name="email" placeholder="Email" required>
+            </div>
+            <textarea name="message" placeholder="Message" rows="5" required></textarea>
+            <button type="submit" class="btn-filled">Send Message</button>
+        </form>
+        <div class="social-icons">
+            <a href="https://github.com/konetipraneethkumar" target="_blank"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/koneti-praneeth-kumar-aa1014301/" target="_blank"><i class="fab fa-linkedin"></i></a>
+            <a href="https://www.instagram.com/k_praneeth____kumar_/?hl=en" target="_blank"><i class="fab fa-instagram"></i></a>
+        </div>
+    </section>
+
+    <script src="{% static 'portfolio/js/main.js' %}"></script>
+</body>
+</html>
