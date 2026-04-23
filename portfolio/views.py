@@ -33,33 +33,47 @@ def upload_to_cloudinary(request_files, file_key, folder_name, resource_type="im
 # ==========================================
 
 def home(request):
-    context = {}
+    # Initialize context with empty lists so the template loops don't break
+    context = {
+        'profile': None,
+        'projects': [],
+        'experiences': [],
+        'certificates': [],
+        'blogs': [],
+        'skills': []
+    }
     
     try:
         # 1. Fetch Profile
         prof_res = supabase.table("profile").select("*").limit(1).execute()
-        context['profile'] = prof_res.data[0] if prof_res.data else None
+        if prof_res.data:
+            context['profile'] = prof_res.data[0]
         
         # 2. Fetch Projects
-        context['projects'] = supabase.table("projects").select("*").execute().data
+        proj_res = supabase.table("projects").select("*").execute()
+        context['projects'] = proj_res.data if proj_res.data else []
         
         # 3. Fetch Experience Timeline
-        context['experiences'] = supabase.table("experience").select("*").execute().data
+        exp_res = supabase.table("experience").select("*").execute()
+        context['experiences'] = exp_res.data if exp_res.data else []
         
         # 4. Fetch Certificates
-        context['certificates'] = supabase.table("certificates").select("*").execute().data
+        cert_res = supabase.table("certificates").select("*").execute()
+        context['certificates'] = cert_res.data if cert_res.data else []
         
-        # 5. Fetch Blogs
-        context['blogs'] = supabase.table("blogs").select("*").execute().data
+        # 5. Fetch Blogs (Verify column names here if videos still don't show)
+        blog_res = supabase.table("blogs").select("*").execute()
+        context['blogs'] = blog_res.data if blog_res.data else []
 
-        # 6. FETCH SKILLS (This was missing!)
-        context['skills'] = supabase.table("skills").select("*").execute().data
+        # 6. Fetch Skills
+        skill_res = supabase.table("skills").select("*").execute()
+        context['skills'] = skill_res.data if skill_res.data else []
         
     except Exception as e:
-        print(f"Database connection error: {e}")
+        # This will show up in your VS Code terminal if something goes wrong
+        print(f"❌ Supabase Retrieval Error: {e}")
 
     return render(request, 'portfolio/index.html', context)
-
 
 # ==========================================
 # 3. AUTHENTICATION VIEWS
