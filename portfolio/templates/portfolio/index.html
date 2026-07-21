@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,229 +10,196 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 </head>
 <body>
+    <div class="background-animation" aria-hidden="true">
+        <div class="stars"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+        <div class="shooting-star"></div>
+    </div>
 
-    <nav id="navbar">
-        <div class="logo">KPK<span>.</span></div>
-        <div class="menu-icon" id="menu-icon">
-            <i class="fas fa-bars"></i>
+    <div class="light-background" aria-hidden="true">
+        <div class="wave"></div>
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <nav id="navbar" class="site-header">
+        <div class="header-bar">
+            <a class="logo brand" href="#home">KPK<span>.</span></a>
+            <ul class="nav-links nav" id="nav-links" aria-label="Primary navigation">
+                <li><a href="#home">Home</a></li>
+                {% if profile.bio %}<li><a href="#about">About</a></li>{% endif %}
+                {% if experiences %}<li><a href="#experience">Experience</a></li>{% endif %}
+                {% if skills %}<li><a href="#skills">Skills</a></li>{% endif %}
+                {% if projects %}<li><a href="#projects">Projects</a></li>{% endif %}
+                {% if certificates %}<li><a href="#certificates">Certificates</a></li>{% endif %}
+                {% if blogs %}<li><a href="#blogs">Blogs</a></li>{% endif %}
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="header-actions">
+                <button class="menu-icon menu-toggle" id="menu-icon" type="button" aria-label="Toggle navigation" aria-expanded="false">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </button>
+                <button class="theme-toggle" type="button" aria-label="Toggle theme">&#9728;</button>
+            </div>
         </div>
-        <ul class="nav-links" id="nav-links">
-            <li><a href="#home">Home</a></li>
-            {% if profile.bio %}<li><a href="#about">About</a></li>{% endif %}
-            {% if experiences %}<li><a href="#experience">Experience</a></li>{% endif %}
-            {% if skills %}<li><a href="#skills">Skills</a></li>{% endif %}
-            {% if projects %}<li><a href="#projects">Projects</a></li>{% endif %}
-            {% if certificates %}<li><a href="#certificates">Certificates</a></li>{% endif %}
-            {% if blogs %}<li><a href="#blogs">Blogs</a></li>{% endif %}
-            <li><a href="#contact">Contact</a></li>
-        </ul>
     </nav>
 
-    <section id="home" class="hero-section">
-        <div class="hero-text">
-            <p class="intro-accent">Hi, my name is</p>
-            <h1 class="hero-name">{{ profile.full_name|default:"Koneti Praneeth Kumar" }}</h1>
-            <h2 class="hero-tagline">Engineering Intelligent Systems</h2>
-            <p class="hero-bio">{{ profile.bio|default:"Aspiring AI & Full Stack Developer." }}</p>
-            <div class="hero-btns">
-                <a href="#projects" class="btn btn-filled">View My Work</a>
-                {% if profile.resume_url %}
-                <a href="{{ profile.resume_url }}" target="_blank" class="btn btn-outline">Resume</a>
-                {% endif %}
+    <main>
+        <section id="home" class="hero-section reveal">
+            <div class="hero-text hero-copy">
+                <p class="intro-accent eyebrow">AI &amp; Full Stack Developer</p>
+                <h1 class="hero-name">{{ profile.full_name|default:"Koneti Praneeth Kumar" }}</h1>
+                <h2 class="hero-tagline">Engineering Intelligent Systems</h2>
+                <p class="hero-bio">{{ profile.bio|default:"Aspiring AI & Full Stack Developer." }}</p>
+                <div class="hero-btns actions">
+                    {% if projects %}<a href="#projects" class="btn btn-filled button primary">View My Work</a>{% endif %}
+                    {% if profile.resume_url %}
+                    <a href="{{ profile.resume_url }}" target="_blank" class="btn btn-outline button">Resume</a>
+                    {% endif %}
+                    <a href="#contact" class="btn btn-outline button">Contact</a>
+                </div>
             </div>
-        </div>
-        {% if profile.hero_image_url %}
-        <div class="hero-image">
-            <img src="{{ profile.hero_image_url }}" alt="Profile Photo" class="dynamic-img">
-        </div>
+            {% if profile.hero_image_url %}
+            <div class="hero-image hero-visual">
+                <img src="{{ profile.hero_image_url }}" alt="{{ profile.full_name|default:'Profile photo' }}" class="dynamic-img profile-photo">
+                <div class="hero-badge">Available for software, AI, and web projects</div>
+            </div>
+            {% endif %}
+        </section>
+
+        {% if profile.bio %}
+        <section id="about" class="section reveal">
+            <div class="section-title"><h2>About Me</h2></div>
+            <div class="content-box panel"><p>{{ profile.bio }}</p></div>
+        </section>
         {% endif %}
-    </section>
 
-    {% if profile.bio %}
-    <section id="about" class="section">
-        <h2 class="section-title">About Me</h2>
-        <div class="content-box">
-            <p>{{ profile.bio }}</p>
-        </div>
-    </section>
-    {% endif %}
-
-    {% if experiences %}
-    <section id="experience" class="section">
-        <h2 class="section-title">Experience</h2>
-        <div class="timeline">
-            {% for job in experiences %}
-            <div class="timeline-item">
-                <div class="timeline-icon">
-                    {% if forloop.first %}
-                        <i class="fas fa-briefcase"></i>
-                    {% else %}
-                        <i class="fas fa-user-tie"></i>
-                    {% endif %}
-                </div>
-                
-                <div class="exp-card">
-                    <h3 class="role">{{ job.role }}</h3>
-                    <h4 class="company-name">{{ job.company }}</h4>
-                    <div class="date">
-                        <i class="far fa-calendar-alt"></i> {{ job.duration }}
+        {% if experiences %}
+        <section id="experience" class="section reveal">
+            <div class="section-title"><h2>Experience</h2></div>
+            <div class="timeline stack">
+                {% for job in experiences %}
+                <div class="timeline-item timeline-item-card panel">
+                    <div class="timeline-dot timeline-icon">
+                        {% if forloop.first %}<i class="fas fa-briefcase"></i>{% else %}<i class="fas fa-user-tie"></i>{% endif %}
                     </div>
-                    <div class="divider"></div>
-                    <p class="exp-desc">{{ job.description }}</p>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-{% if skills %}
-    <section id="skills" class="section">
-        <h2 class="section-title">My Skills</h2>
-        <div class="skills-grid">
-            {% for skill in skills %}
-            <div class="skill-bar-container">
-                
-                <div class="skill-info">
-                    <span>{{ skill.name }}</span>
-                    <span>{{ skill.percentage }}%</span>
-                </div>
-                
-                <div class="bar-bg">
-                    <div class="bar-fill" style="--width: {{ skill.percentage }}%; width: var(--width);"></div>
-                </div>
-                
-            </div>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-    {% if projects %}
-    <section id="projects" class="section">
-        <h2 class="section-title">Projects</h2>
-        <div class="card-grid">
-            {% for project in projects %}
-            <div class="project-card">
-                <div class="card-image-wrapper">
-                    {% if project.image_url %}
-                        <img src="{{ project.image_url }}" alt="{{ project.title }}" class="project-thumb">
-                    {% else %}
-                        <div class="img-placeholder"></div>
-                    {% endif %}
-                </div>
-                <div class="card-content">
-                    <h3>{{ project.title }}</h3>
-                    <p>{{ project.description }}</p>
-                    <div class="tech-tags">
-                        <span class="tag">{{ project.tech_stack }}</span>
+                    <div class="exp-card">
+                        <h3 class="role">{{ job.role }}</h3>
+                        <h4 class="company-name">{{ job.company }}</h4>
+                        <div class="date"><i class="far fa-calendar-alt"></i> {% if job.duration %}{{ job.duration }}{% else %}{{ job.start_date }}{% if job.end_date %} - {{ job.end_date }}{% endif %}{% endif %}</div>
+                        <p class="exp-desc">{{ job.description }}</p>
                     </div>
-                    {% if project.github_link %}
-                    <a href="{{ project.github_link }}" target="_blank" class="github-link"><i class="fab fa-github"></i> Source</a>
-                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if skills %}
+        <section id="skills" class="section reveal">
+            <div class="section-title"><h2>My Skills</h2></div>
+            <div class="skills-grid skill-grid">
+                {% for skill in skills %}
+                <div class="skill-bar-container skill-card">
+                    <div class="skill-info"><span>{{ skill.name }}</span>{% if skill.percentage %}<span>{{ skill.percentage }}%</span>{% endif %}</div>
+                    <div class="bar-bg"><div class="bar-fill" data-percent="{{ skill.percentage|default:85 }}" style="--width: {{ skill.percentage|default:85 }}%;"></div></div>
+                    {% if skill.category %}<p class="skill-category muted">{{ skill.category }}</p>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if projects %}
+        <section id="projects" class="section reveal">
+            <div class="section-title">
+                <h2>Projects</h2>
+                <div class="marquee-controls" aria-label="Project carousel controls">
+                    <button class="marquee-control" type="button" data-direction="left" aria-label="Scroll projects left"><i class="fas fa-arrow-left"></i></button>
+                    <button class="marquee-control" type="button" data-direction="right" aria-label="Scroll projects right"><i class="fas fa-arrow-right"></i></button>
                 </div>
             </div>
-            {% endfor %}
-        </div>
-    </section>
-    {% endif %}
-
-   {% if certificates %}
-<section id="certificates" class="cert-section">
-
-    <h2 class="section-title">Certificates</h2>
-
-    <div class="card-grid">
-        {% for cert in certificates %}
-        
-        <div class="cert-card">
-
-            <!-- Certificate Image -->
-            {% if cert.image_url %}
-            <div class="cert-image">
-                <img src="{{ cert.image_url }}" alt="{{ cert.title }}">
-            </div>
-            {% endif %}
-
-            <!-- Certificate Content -->
-            <div class="cert-content">
-
-                <div class="cert-header">
-                    <i class="fas fa-certificate cert-icon"></i>
-                    <h3 class="cert-title">{{ cert.title }}</h3>
+            <div class="project-marquee" aria-label="Featured projects carousel">
+                <div class="project-track">
+                    {% for project in projects %}
+                    <article class="project-card">
+                        <div class="card-image-wrapper project-media">
+                            {% if project.image_url %}<img src="{{ project.image_url }}" alt="{{ project.title }}" class="project-thumb">{% else %}<div class="img-placeholder project-placeholder">{{ project.title|slice:":2" }}</div>{% endif %}
+                        </div>
+                        <div class="card-content project-body">
+                            <div class="project-meta"><h3>{{ project.title }}</h3></div>
+                            <p>{{ project.description }}</p>
+                            {% if project.tech_stack %}<div class="tech-tags tags"><span class="tag">{{ project.tech_stack }}</span></div>{% endif %}
+                            {% if project.github_link %}<a href="{{ project.github_link }}" target="_blank" class="github-link project-link"><i class="fab fa-github"></i> Source</a>{% endif %}
+                        </div>
+                    </article>
+                    {% endfor %}
                 </div>
-
-                <p class="cert-issuer">{{ cert.issuer }}</p>
-
-                <p class="cert-date">
-                    Issued: {{ cert.issue_date }}
-                </p>
-
-                {% if cert.credential_link %}
-                <a 
-                    href="{{ cert.credential_link }}" 
-                    target="_blank" 
-                    class="cert-link"
-                >
-                    View Credential 🔗
-                </a>
-                {% endif %}
-
             </div>
+        </section>
+        {% endif %}
 
-        </div>
-
-        {% endfor %}
-    </div>
-
-</section>
-{% endif %}
-
-    {% if blogs %}
-    <section id="blogs" class="section">
-    <h2 class="section-title">Recent Blogs</h2>
-    <div class="blogs-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
-        {% for blog in blogs %}
-        <div class="blog-card" style="background: #1e293b; padding: 1.5rem; border-radius: 10px; text-align: left;">
-            
-            {% if blog.video_url %}
-            <div class="video-container" style="margin-bottom: 1rem;">
-                <video width="100%" controls style="border-radius: 8px; border: 1px solid #334155;">
-                    <source src="{{ blog.video_url }}" type="video/mp4">
-                    Your browser does not support the video tag.
-                </video>
+        {% if certificates %}
+        <section id="certificates" class="cert-section section reveal">
+            <div class="section-title"><h2>Certificates</h2></div>
+            <div class="card-grid">
+                {% for cert in certificates %}
+                <article class="cert-card">
+                    {% if cert.image_url %}<div class="cert-image"><img src="{{ cert.image_url }}" alt="{{ cert.title }}"></div>{% endif %}
+                    <div class="cert-content">
+                        <div class="cert-header"><i class="fas fa-certificate cert-icon"></i><h3 class="cert-title">{{ cert.title }}</h3></div>
+                        <p class="cert-issuer">{{ cert.issuer }}</p>
+                        <p class="cert-date">Issued: {{ cert.issue_date }}</p>
+                        {% if cert.credential_link %}<a href="{{ cert.credential_link }}" target="_blank" class="cert-link">View Credential</a>{% endif %}
+                    </div>
+                </article>
+                {% endfor %}
             </div>
-            {% endif %}
+        </section>
+        {% endif %}
 
-            <h3 style="color: #38bdf8; margin-bottom: 0.5rem;">{{ blog.title }}</h3>
-            <p style="color: #94a3b8; font-size: 0.9rem; line-height: 1.6;">{{ blog.content|truncatechars:150 }}</p>
-            
-            <a href="#" class="read-more" style="color: #10b981; text-decoration: none; font-weight: bold; margin-top: 10px; display: inline-block;">Read More</a>
-        </div>
-        {% empty %}
-        <p style="color: #94a3b8;">Coming soon...</p>
-        {% endfor %}
-    </div>
-</section>
-    {% endif %}
-
-    <section id="contact" class="section">
-        <h2 class="section-title">Get In Touch</h2>
-        <form action="{% url 'submit_contact' %}" method="POST" class="contact-form">
-            {% csrf_token %}
-            <div class="form-row">
-                <input type="text" name="name" placeholder="Name" required>
-                <input type="email" name="email" placeholder="Email" required>
+        {% if blogs %}
+        <section id="blogs" class="section reveal">
+            <div class="section-title"><h2>Recent Blogs</h2></div>
+            <div class="blogs-grid card-grid">
+                {% for blog in blogs %}
+                <article class="blog-card panel">
+                    {% if blog.video_url %}<div class="video-container"><video controls><source src="{{ blog.video_url }}" type="video/mp4">Your browser does not support the video tag.</video></div>{% endif %}
+                    <h3>{{ blog.title }}</h3>
+                    <p>{{ blog.content|truncatechars:150 }}</p>
+                    <a href="#" class="read-more">Read More</a>
+                </article>
+                {% empty %}
+                <p class="muted">Coming soon...</p>
+                {% endfor %}
             </div>
-            <textarea name="message" placeholder="Message" rows="5" required></textarea>
-            <button type="submit" class="btn-filled">Send Message</button>
-        </form>
-        <div class="social-icons">
-            <a href="https://github.com/konetipraneethkumar" target="_blank"><i class="fab fa-github"></i></a>
-            <a href="https://www.linkedin.com/in/koneti-praneeth-kumar-aa1014301/" target="_blank"><i class="fab fa-linkedin"></i></a>
-            <a href="https://www.instagram.com/k_praneeth____kumar_/?hl=en" target="_blank"><i class="fab fa-instagram"></i></a>
-        </div>
-    </section>
+        </section>
+        {% endif %}
 
+        <section id="contact" class="section contact reveal">
+            <div class="section-title"><h2>Get In Touch</h2></div>
+            <div class="contact-card">
+                <form action="{% url 'submit_contact' %}" method="POST" class="contact-form">
+                    {% csrf_token %}
+                    <div class="form-row"><input type="text" name="name" placeholder="Name" required><input type="email" name="email" placeholder="Email" required></div>
+                    <textarea name="message" placeholder="Message" rows="5" required></textarea>
+                    <button type="submit" class="btn-filled button primary">Send Message</button>
+                </form>
+                <div class="social-icons social-list">
+                    <a href="https://github.com/konetipraneethkumar" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="https://www.linkedin.com/in/koneti-praneeth-kumar-aa1014301/" target="_blank" aria-label="LinkedIn"><i class="fab fa-linkedin"></i></a>
+                    <a href="https://www.instagram.com/k_praneeth____kumar_/?hl=en" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer"><span>{{ profile.full_name|default:"Koneti Praneeth Kumar" }}</span><span class="socials"><a href="#home">Home</a>{% if projects %}<a href="#projects">Projects</a>{% endif %}<a href="#contact">Contact</a></span></footer>
     <script src="{% static 'portfolio/js/main.js' %}"></script>
 </body>
 </html>

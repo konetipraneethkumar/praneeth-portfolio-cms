@@ -1,55 +1,89 @@
-document.addEventListener("DOMContentLoaded", () => {
-    // --- 1. MOBILE MENU LOGIC ---
-    const menuIcon = document.getElementById("menu-icon");
-    const navLinks = document.getElementById("nav-links");
-    const links = document.querySelectorAll(".nav-links a");
+(function () {
+    const root = document.documentElement;
+    const themeButton = document.querySelector(".theme-toggle");
+    const menuToggle = document.querySelector(".menu-toggle");
+    const nav = document.querySelector(".nav-links");
+    const storedTheme = localStorage.getItem("portfolio-theme");
 
-    // Toggle the 'active' class to show/hide the menu on mobile
-    if (menuIcon) {
-        menuIcon.addEventListener("click", () => {
-            navLinks.classList.toggle("active");
+    function setTheme(theme) {
+        root.dataset.theme = theme;
+        localStorage.setItem("portfolio-theme", theme);
+        if (themeButton) {
+            themeButton.textContent = theme === "dark" ? "\uD83C\uDF19" : "\u2600";
+            themeButton.setAttribute("aria-label", theme === "dark" ? "Switch to light theme" : "Switch to dark theme");
+        }
+    }
+
+    setTheme(storedTheme || root.dataset.theme || "light");
+
+    if (themeButton) {
+        themeButton.addEventListener("click", function () {
+            setTheme(root.dataset.theme === "dark" ? "light" : "dark");
         });
     }
 
-    // Close the menu automatically when a link is clicked
-    links.forEach(link => {
-        link.addEventListener("click", () => {
-            navLinks.classList.remove("active");
+    if (menuToggle && nav) {
+        menuToggle.addEventListener("click", function (event) {
+            event.preventDefault();
+            const isOpen = nav.classList.toggle("open");
+            nav.classList.toggle("active", isOpen);
+            menuToggle.classList.toggle("active", isOpen);
+            menuToggle.setAttribute("aria-expanded", String(isOpen));
         });
-    });
 
-    // --- 2. SKILL BARS ANIMATION ---
-    // This uses an IntersectionObserver to trigger the animation only when visible
-    const skillBars = document.querySelectorAll(".bar-fill");
+        nav.querySelectorAll("a").forEach(function (link) {
+            link.addEventListener("click", function () {
+                nav.classList.remove("open", "active");
+                menuToggle.classList.remove("active");
+                menuToggle.setAttribute("aria-expanded", "false");
+            });
+        });
 
-    const animateSkills = (entries, observer) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const bar = entry.target;
-                const percentage = bar.getAttribute("data-percent");
-                bar.style.width = percentage + "%";
-                // Once it animates, we don't need to observe it anymore
-                observer.unobserve(bar);
+        window.addEventListener("resize", function () {
+            if (window.innerWidth > 640) {
+                nav.classList.remove("open", "active");
+                menuToggle.classList.remove("active");
+                menuToggle.setAttribute("aria-expanded", "false");
             }
         });
-    };
+    }
 
-    const skillObserver = new IntersectionObserver(animateSkills, {
-        threshold: 0.5 // Trigger when 50% of the bar is visible
+    const marqueeContainer = document.querySelector(".project-marquee");
+    const marqueeControls = document.querySelectorAll(".marquee-control");
+
+    if (marqueeControls.length && marqueeContainer) {
+        marqueeControls.forEach(function (button) {
+            button.addEventListener("click", function () {
+                const direction = button.getAttribute("data-direction");
+                const amount = Math.min(360, marqueeContainer.clientWidth * 0.85);
+                marqueeContainer.scrollBy({
+                    left: direction === "right" ? amount : -amount,
+                    behavior: "smooth"
+                });
+            });
+        });
+    }
+
+    const observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add("visible");
+
+                if (entry.target.classList.contains("bar-fill")) {
+                    entry.target.style.width = entry.target.getAttribute("data-percent") + "%";
+                }
+            } else if (!entry.target.classList.contains("bar-fill")) {
+                entry.target.classList.remove("visible");
+            }
+        });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach(function (item) {
+        observer.observe(item);
     });
 
-    skillBars.forEach(bar => {
-        skillObserver.observe(bar);
+    document.querySelectorAll(".bar-fill").forEach(function (bar) {
+        bar.style.width = "0";
+        observer.observe(bar);
     });
-
-    // --- 3. DYNAMIC NAVBAR SCROLL EFFECT ---
-    // Adds a shadow/border-bottom after the user scrolls down
-    const navbar = document.getElementById("navbar");
-    window.addEventListener("scroll", () => {
-        if (window.scrollY > 50) {
-            navbar.style.boxShadow = "0 10px 30px rgba(0, 0, 0, 0.3)";
-        } else {
-            navbar.style.boxShadow = "none";
-        }
-    });
-});
+}());
